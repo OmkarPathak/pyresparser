@@ -372,6 +372,13 @@ def extract_mobile_number(text, custom_regex=None):
     #     (?:\s*(?:#|x\.?|ext\.?|
     #     extension)\s*(\d+))?'''
     if not custom_regex:
+        # Prefer a complete international number when the '+' prefix is present.
+        # E.164 numbers have at most 15 digits. Return digits only to preserve
+        # the existing function's output format.
+        international = re.search(r'(?<!\w)\+(?:\d[\s().-]*){7,14}\d(?!\d)', text)
+        if international:
+            return re.sub(r'\D', '', international.group(0))
+
         mob_num_regex = r'''(\d{3}[-\.\s]??\d{3}[-\.\s]??\d{4}|\(\d{3}\)
                         [-\.\s]*\d{3}[-\.\s]??\d{4}|\d{3}[-\.\s]??\d{4})'''
         phone = re.findall(re.compile(mob_num_regex), text)
